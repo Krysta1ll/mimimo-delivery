@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { PawPrint, Cat } from 'lucide-vue-next';
+import DataBackup from './DataBackup.vue';
 
 defineEmits(['add-diary', 'cat-click']);
 </script>
@@ -8,7 +9,7 @@ defineEmits(['add-diary', 'cat-click']);
   <div class="min-h-screen bg-mimimo-cream relative overflow-hidden flex flex-col">
     <!-- Cat Ear Header -->
     <header class="relative z-10 bg-mimimo-black text-white pt-4 pb-4 px-6 shadow-md rounded-b-[2rem]">
-      <!-- Cat Ears Decoration (CSS/SVG) -->
+      <!- Cat Ears Decoration (CSS/SVG) -->
       <div class="absolute -top-4 left-10 w-8 h-8 bg-mimimo-black rotate-45 transform origin-bottom-left rounded-sm"></div>
       <div class="absolute -top-4 right-10 w-8 h-8 bg-mimimo-black -rotate-45 transform origin-bottom-right rounded-sm"></div>
       
@@ -19,8 +20,13 @@ defineEmits(['add-diary', 'cat-click']);
           </div>
           <h1 class="text-xl font-xiaowei tracking-wide">米米莫的黑猫宅急送</h1>
         </div>
-        <!-- Decorative Paw -->
-        <PawPrint class="w-5 h-5 text-mimimo-gray opacity-50 rotate-12" />
+        
+        <!-- Right Side: Backup & Decoration -->
+        <div class="flex items-center gap-2">
+          <DataBackup />
+          <!-- Decorative Paw -->
+          <PawPrint class="w-5 h-5 text-mimimo-gray opacity-50 rotate-12" />
+        </div>
       </div>
     </header>
 
