@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
-import { Sparkles, MapPin, Fish, RefreshCw } from 'lucide-vue-next';
+import { ref, onMounted, computed, reactive } from 'vue';
+import { Sparkles, MapPin, Fish, RefreshCw, Camera } from 'lucide-vue-next';
 import type { CatId } from '../services/db';
 
 const props = defineProps<{
@@ -9,12 +9,21 @@ const props = defineProps<{
 
 const emit = defineEmits(['update:activeCatId']);
 
+// State for custom avatars (base64)
+const customAvatars = reactive<Record<CatId, string>>({
+  mimimo: '',
+  momo: ''
+});
+
+const fileInput = ref<HTMLInputElement | null>(null);
+
 const cats = {
   mimimo: {
     name: 'Mimimo (米米莫)',
     age: '2.5',
     weight: '4.2',
-    avatarEmoji: '🐈‍⬛',
+    // Default placeholder if no custom avatar
+    defaultAvatar: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=300&auto=format&fit=crop', 
     themeColor: 'bg-mimimo-black',
     accentColor: 'text-mimimo-pink',
     location: "Kiki's Bakery, Koriko"
@@ -23,14 +32,21 @@ const cats = {
     name: 'Momo (莫莫)',
     age: '1.0',
     weight: '3.5',
-    avatarEmoji: '🐈', // Siamese-ish
+    // Default placeholder if no custom avatar
+    defaultAvatar: 'https://images.unsplash.com/photo-1513245543132-31f507417b26?q=80&w=300&auto=format&fit=crop',
     themeColor: 'bg-momo-brown',
     accentColor: 'text-momo-blue',
     location: "Momo's Cozy Cushion"
   }
 };
 
-const currentCat = computed(() => cats[props.activeCatId]);
+const currentCat = computed(() => {
+  const cat = cats[props.activeCatId];
+  return {
+    ...cat,
+    avatar: customAvatars[props.activeCatId] || cat.defaultAvatar
+  };
+});
 
 const statusList = [
   '正在午睡... 💤',
@@ -48,13 +64,42 @@ const changeStatus = () => {
   currentStatus.value = statusList[randomIndex];
 };
 
-const toggleCat = () => {
+const toggleCat = (e: Event) => {
+  // Prevent toggling if clicking the camera icon or avatar to upload
+  e.stopPropagation();
   const newId = props.activeCatId === 'mimimo' ? 'momo' : 'mimimo';
   emit('update:activeCatId', newId);
 };
 
+const triggerUpload = () => {
+  fileInput.value?.click();
+};
+
+const handleAvatarChange = (event: Event) => {
+  const target = event.target as HTMLInputElement;
+  const file = target.files?.[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const base64 = e.target?.result as string;
+    // Update state
+    customAvatars[props.activeCatId] = base64;
+    // Save to localStorage
+    localStorage.setItem(`avatar_${props.activeCatId}`, base64);
+  };
+  reader.readAsDataURL(file);
+};
+
 onMounted(() => {
   setInterval(changeStatus, 10000);
+  
+  // Load saved avatars
+  const savedMimimo = localStorage.getItem('avatar_mimimo');
+  if (savedMimimo) customAvatars.mimimo = savedMimimo;
+  
+  const savedMomo = localStorage.getItem('avatar_momo');
+  if (savedMomo) customAvatars.momo = savedMomo;
 });
 </script>
 
@@ -66,19 +111,41 @@ onMounted(() => {
       :class="props.activeCatId === 'mimimo' ? 'bg-mimimo-pink/10' : 'bg-momo-blue/10'"
     ></div>
     
-    <!-- Avatar Area with Switcher -->
-    <div class="relative shrink-0 group cursor-pointer" @click="toggleCat">
+    <!-- Avatar Area -->
+    <div class="relative shrink-0 group">
+      <!-- Hidden File Input -->
+      <input 
+        type="file" 
+        ref="fileInput" 
+        accept="image/*" 
+        class="hidden" 
+        @change="handleAvatarChange"
+      />
+
       <div 
-        class="w-24 h-24 rounded-full flex items-center justify-center overflow-hidden border-4 border-mimimo-cream shadow-md transition-colors duration-500 relative z-10"
-        :class="currentCat.themeColor"
+        class="w-24 h-24 rounded-full flex items-center justify-center overflow-hidden border-4 border-mimimo-cream shadow-md transition-colors duration-500 relative z-10 bg-gray-100 cursor-pointer"
+        @click="triggerUpload"
       >
-         <span class="text-4xl transition-transform duration-300 group-hover:scale-110">{{ currentCat.avatarEmoji }}</span>
+        <img 
+          :src="currentCat.avatar" 
+          alt="Avatar" 
+          class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+        />
+        
+        <!-- Upload Overlay -->
+        <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+          <Camera class="w-6 h-6 text-white" />
+        </div>
       </div>
       
-      <!-- Switch Indicator -->
-      <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-white rounded-full p-1 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity z-20">
-        <RefreshCw class="w-4 h-4 text-gray-400" />
-      </div>
+      <!-- Switch Indicator (Separate Button) -->
+      <button 
+        class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-white rounded-full p-1.5 shadow-md border border-gray-100 hover:bg-gray-50 transition-colors z-20"
+        @click="toggleCat"
+        title="Switch Cat"
+      >
+        <RefreshCw class="w-4 h-4 text-gray-500" />
+      </button>
 
       <div class="absolute bottom-0 right-0 bg-green-400 w-5 h-5 rounded-full border-2 border-white z-20" title="Online"></div>
     </div>

@@ -6,7 +6,7 @@ defineEmits(['add-diary', 'cat-click']);
 </script>
 
 <template>
-  <div class="min-h-screen bg-mimimo-cream relative overflow-hidden flex flex-col">
+  <div class="min-h-screen bg-mimimo-cream relative overflow-hidden flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
     <!-- Cat Ear Header -->
     <header class="relative z-10 bg-mimimo-black text-white pt-4 pb-4 px-6 shadow-md rounded-b-[2rem]">
       <!- Cat Ears Decoration (CSS/SVG) -->
