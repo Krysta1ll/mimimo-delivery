@@ -2,6 +2,10 @@ import { createApp } from 'vue'
 import './style.css'
 import App from './App.vue'
 import router from './router'
+import { syncInitialData } from './services/dataSync'
+
+// Run data sync
+syncInitialData().catch(console.error);
 
 // 创建Vue应用实例
 const app = createApp(App)

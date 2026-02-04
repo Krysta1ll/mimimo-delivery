@@ -6,6 +6,7 @@ import MainLayout from './components/MainLayout.vue';
 import DiaryCard from './components/DiaryCard.vue';
 import DiaryForm from './components/DiaryForm.vue';
 import CatDashboard from './components/CatDashboard.vue';
+import CatGallery from './components/CatGallery.vue';
 import MilestoneList from './components/MilestoneList.vue';
 import MeowPad from './components/MeowPad.vue';
 
@@ -52,6 +53,11 @@ const handleSaveDiary = async (diaryData: Omit<Diary, 'id'>) => {
     <!-- Cat Dashboard -->
     <section class="mb-8">
       <CatDashboard v-model:activeCatId="activeCatId" />
+    </section>
+
+    <!-- Photo Gallery -->
+    <section class="mb-8">
+      <CatGallery :activeCatId="activeCatId" />
     </section>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">

@@ -2,6 +2,8 @@
 import { ref, onMounted, computed, reactive } from 'vue';
 import { Sparkles, MapPin, Fish, RefreshCw, Camera } from 'lucide-vue-next';
 import type { CatId } from '../services/db';
+import mimimoAvatar from '../assets/images/mimimo_avatar.JPG';
+import momoAvatar from '../assets/images/momo_avatar.jpeg';
 
 const props = defineProps<{
   activeCatId: CatId;
@@ -23,7 +25,7 @@ const cats = {
     age: '2.5',
     weight: '4.2',
     // Default placeholder if no custom avatar
-    defaultAvatar: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=300&auto=format&fit=crop', 
+    defaultAvatar: mimimoAvatar, 
     themeColor: 'bg-mimimo-black',
     accentColor: 'text-mimimo-pink',
     location: "Kiki's Bakery, Koriko"
@@ -33,7 +35,7 @@ const cats = {
     age: '1.0',
     weight: '3.5',
     // Default placeholder if no custom avatar
-    defaultAvatar: 'https://images.unsplash.com/photo-1513245543132-31f507417b26?q=80&w=300&auto=format&fit=crop',
+    defaultAvatar: momoAvatar,
     themeColor: 'bg-momo-brown',
     accentColor: 'text-momo-blue',
     location: "Momo's Cozy Cushion"
